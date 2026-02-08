@@ -113,7 +113,7 @@ namespace Ink.Runtime
                 return copy;
             }
 
-            public void WriteJson(SimpleJson.Writer writer)
+            public void WriteJson(IFormatWriter writer)
             {
                 writer.WriteObjectStart();
 
@@ -243,7 +243,7 @@ namespace Ink.Runtime
             _startOfRoot = Pointer.StartOf(storyContext.rootContentContainer);
         }
 
-        public void WriteJson(SimpleJson.Writer w)
+        public void WriteJson(IFormatWriter w)
         {
             w.WriteObject(writer =>
             {

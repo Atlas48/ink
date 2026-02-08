@@ -168,7 +168,7 @@ namespace Ink.Runtime
         /// </summary>
         public static bool dontSaveDefaultValues = true;
 
-        public void WriteJson(SimpleJson.Writer writer)
+        public void WriteJson(IFormatWriter writer)
         {
             writer.WriteObjectStart();
             foreach (var keyVal in _globalVariables)
