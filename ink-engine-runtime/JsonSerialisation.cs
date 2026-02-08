@@ -28,7 +28,7 @@ namespace Ink.Runtime
             return JArrayToRuntimeObjList<Runtime.Object> (jArray, skipLast);
         }
 
-        public static void WriteDictionaryRuntimeObjs(SimpleJson.Writer writer, Dictionary<string, Runtime.Object> dictionary) 
+        public static void WriteDictionaryRuntimeObjs(IFormatWriter writer, Dictionary<string, Runtime.Object> dictionary) 
         {
             writer.WriteObjectStart();
             foreach(var keyVal in dictionary) {
@@ -40,7 +40,7 @@ namespace Ink.Runtime
         }
 
 
-        public static void WriteListRuntimeObjs(SimpleJson.Writer writer, List<Runtime.Object> list)
+        public static void WriteListRuntimeObjs(IFormatWriter writer, List<Runtime.Object> list)
         {
             writer.WriteArrayStart();
             foreach (var val in list)
@@ -50,7 +50,7 @@ namespace Ink.Runtime
             writer.WriteArrayEnd();
         }
 
-        public static void WriteIntDictionary(SimpleJson.Writer writer, Dictionary<string, int> dict)
+        public static void WriteIntDictionary(IFormatWriter writer, Dictionary<string, int> dict)
         {
             writer.WriteObjectStart();
             foreach (var keyVal in dict)
@@ -58,7 +58,7 @@ namespace Ink.Runtime
             writer.WriteObjectEnd();
         }
 
-        public static void WriteRuntimeObject(SimpleJson.Writer writer, Runtime.Object obj)
+        public static void WriteRuntimeObject(IFormatWriter writer, Runtime.Object obj)
         {
             var container = obj as Container;
             if (container) {
@@ -513,7 +513,7 @@ namespace Ink.Runtime
             throw new System.Exception ("Failed to convert token to runtime object: " + token);
         }
 
-        public static void WriteRuntimeContainer(SimpleJson.Writer writer, Container container, bool withoutName = false)
+        public static void WriteRuntimeContainer(IFormatWriter writer, Container container, bool withoutName = false)
         {
             writer.WriteArrayStart();
 
@@ -616,7 +616,7 @@ namespace Ink.Runtime
             return tags;
         }
 
-        public static void WriteChoice(SimpleJson.Writer writer, Choice choice)
+        public static void WriteChoice(IFormatWriter writer, Choice choice)
         {
             writer.WriteObjectStart();
             writer.WriteProperty("text", choice.text);
@@ -628,7 +628,7 @@ namespace Ink.Runtime
             writer.WriteObjectEnd();
         }
 
-        private static void WriteChoiceTags(SimpleJson.Writer writer, Choice choice)
+        private static void WriteChoiceTags(IFormatWriter writer, Choice choice)
         {
             if (choice.tags == null || choice.tags.Count == 0) return;
             writer.WritePropertyStart("tags");
@@ -642,7 +642,7 @@ namespace Ink.Runtime
             writer.WritePropertyEnd();
         }
 
-        static void WriteInkList(SimpleJson.Writer writer, ListValue listVal)
+        static void WriteInkList(IFormatWriter writer, ListValue listVal)
         {
             var rawList = listVal.value;
 

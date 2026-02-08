@@ -302,7 +302,7 @@ namespace Ink.Runtime
         }
 
 
-        public class Writer
+        public class Writer : IFormatWriter
         {
             public Writer()
             {
@@ -324,7 +324,7 @@ namespace Ink.Runtime
                 stringWriter.GetStringBuilder().Clear();
             }
 
-            public void WriteObject(Action<Writer> inner)
+            public void WriteObject(Action<IFormatWriter> inner)
             {
                 WriteObjectStart();
                 inner(this);
@@ -347,14 +347,18 @@ namespace Ink.Runtime
                     _writer.Flush();
             }
 
-            public void WriteProperty(string name, Action<Writer> inner)
+            public void WriteProperty(string name, Action<IFormatWriter> inner)
             {
-                WriteProperty<string>(name, inner);
+                WritePropertyStart(name);
+                inner(this);
+                WritePropertyEnd();
             }
 
-            public void WriteProperty(int id, Action<Writer> inner)
+            public void WriteProperty(int id, Action<IFormatWriter> inner)
             {
-                WriteProperty<int>(id, inner);
+                WritePropertyStart(id);
+                inner(this);
+                WritePropertyEnd();
             }
 
             public void WriteProperty(string name, string content)
@@ -443,15 +447,6 @@ namespace Ink.Runtime
             }
 
 
-            // allow name to be string or int
-            void WriteProperty<T>(T name, Action<Writer> inner)
-            {
-                WritePropertyStart(name);
-
-                inner(this);
-
-                WritePropertyEnd();
-            }
 
             public void WriteArrayStart()
             {

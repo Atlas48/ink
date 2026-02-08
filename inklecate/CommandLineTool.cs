@@ -13,6 +13,7 @@ namespace Ink
 			public bool playMode;
             public bool stats;
             public bool jsonOutput;
+            public bool cborOutput;
 			public string inputFile;
             public string outputFile;
             public bool countAllVisits;
@@ -35,6 +36,7 @@ namespace Ink
                 "                    just those referenced by TURNS_SINCE and read counts.\n" +
                 "   -p:              Play mode\n"+
                 "   -j:              Output in JSON format (for communication with tools like Inky)\n"+
+                "   -b:              Output compiled story in CBOR format instead of JSON\n"+
                 "   -s:              Print stats about story including word count in JSON format\n" +
                 "   -v:              Verbose mode - print compilation timings\n"+
                 "   -k:              Keep inklecate running in play mode even after story is complete\n" +
@@ -64,7 +66,7 @@ namespace Ink
             string workingDirectory = Directory.GetCurrentDirectory();
 
             if (opts.outputFile == null)
-                opts.outputFile = Path.ChangeExtension (opts.inputFile, ".ink.json");
+                opts.outputFile = Path.ChangeExtension (opts.inputFile, opts.cborOutput ? ".ink.cbor" : ".ink.json");
 
             if( !Path.IsPathRooted(opts.outputFile) )
                 opts.outputFile = Path.Combine (workingDirectory, opts.outputFile);
@@ -92,6 +94,7 @@ namespace Ink
             }
 
             var inputIsJson = opts.inputFile.EndsWith (".json", StringComparison.InvariantCultureIgnoreCase);
+            var inputIsCbor = opts.inputFile.EndsWith (".cbor", StringComparison.InvariantCultureIgnoreCase);
             if( inputIsJson && opts.stats ) {
                 Console.WriteLine ("Cannot show stats for .json, only for .ink");
                 Environment.Exit (ExitCodeError);
@@ -101,8 +104,8 @@ namespace Ink
             Runtime.Story story = null;
             Compiler compiler = null;
 
-            // Loading a normal ink file (as opposed to an already compiled json file)
-            if (!inputIsJson) {
+            // Loading a normal ink file (as opposed to an already compiled json/cbor file)
+            if (!inputIsJson && !inputIsCbor) {
 
                 compiler = new Compiler (inputString, new Compiler.Options {
                     sourceFilename = opts.inputFile,
@@ -160,9 +163,14 @@ namespace Ink
                     story = compiler.Compile();
             }
 
-            // Opening up a compiled json file for playing
+            // Opening up a compiled json/cbor file for playing
             else {
-                story = new Runtime.Story (inputString);
+                if (inputIsCbor) {
+                    byte[] cborData = File.ReadAllBytes(opts.inputFile);
+                    story = new Runtime.Story (cborData);
+                } else {
+                    story = new Runtime.Story (inputString);
+                }
 
                 // No purpose for loading an already compiled file other than to play it
                 opts.playMode = true;
@@ -217,10 +225,14 @@ namespace Ink
             // Compile mode
             else {
 
-                var jsonStr = story.ToJson ();
-
                 try {
-                    File.WriteAllText (opts.outputFile, jsonStr, new System.Text.UTF8Encoding(false));
+                    if (opts.cborOutput) {
+                        var cborData = story.ToCbor();
+                        File.WriteAllBytes(opts.outputFile, cborData);
+                    } else {
+                        var jsonStr = story.ToJson();
+                        File.WriteAllText(opts.outputFile, jsonStr, new System.Text.UTF8Encoding(false));
+                    }
 
                     if( opts.jsonOutput )
                         Console.WriteLine("{\"export-complete\": true}");
@@ -340,6 +352,9 @@ namespace Ink
                             break;
                         case 'j':
                             opts.jsonOutput = true;
+                            break;
+                        case 'b':
+                            opts.cborOutput = true;
                             break;
                         case 'v':
                             opts.verbose = true;

@@ -211,6 +211,22 @@ namespace Ink.Runtime
         {
             Dictionary<string, object> rootObject = SimpleJson.TextToDictionary (jsonString);
 
+            LoadFromRootObject(rootObject);
+        }
+
+        /// <summary>
+        /// Construct a Story object using CBOR data compiled through inklecate.
+        /// </summary>
+        public Story(byte[] cborData) : this((Container)null)
+        {
+            Dictionary<string, object> rootObject = SimpleCbor.BytesToDictionary (cborData);
+
+            LoadFromRootObject(rootObject);
+        }
+
+        void LoadFromRootObject(Dictionary<string, object> rootObject)
+        {
+
             object versionObj = rootObject ["inkVersion"];
             if (versionObj == null)
                 throw new System.Exception ("ink version number not found. Are you sure it's a valid .ink.json file?");
@@ -258,7 +274,32 @@ namespace Ink.Runtime
             ToJson(writer);
         }
 
+        /// <summary>
+        /// The Story itself in CBOR representation.
+        /// </summary>
+        public byte[] ToCbor()
+        {
+            var writer = new SimpleCbor.Writer();
+            ToFormat(writer);
+            return writer.ToBytes();
+        }
+
+        /// <summary>
+        /// The Story itself in CBOR representation.
+        /// </summary>
+        public void ToCbor(Stream stream)
+        {
+            var writer = new SimpleCbor.Writer();
+            ToFormat(writer);
+            writer.WriteTo(stream);
+        }
+
         void ToJson(SimpleJson.Writer writer)
+        {
+            ToFormat(writer);
+        }
+
+        void ToFormat(IFormatWriter writer)
         {
             writer.WriteObjectStart();
 

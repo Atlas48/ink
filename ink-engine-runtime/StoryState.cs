@@ -50,12 +50,43 @@ namespace Ink.Runtime
         }
 
         /// <summary>
+        /// Exports the current state to CBOR format, in order to save the game.
+        /// </summary>
+        /// <returns>The save state in CBOR format as a byte array.</returns>
+        public byte[] ToCbor() {
+            var writer = new SimpleCbor.Writer();
+            WriteJson(writer);
+            return writer.ToBytes();
+        }
+
+        /// <summary>
+        /// Exports the current state to CBOR format, in order to save the game.
+        /// For this overload you can pass in a custom stream, such as a FileStream.
+        /// </summary>
+        public void ToCbor(Stream stream) {
+            var writer = new SimpleCbor.Writer();
+            WriteJson(writer);
+            writer.WriteTo(stream);
+        }
+
+        /// <summary>
         /// Loads a previously saved state in JSON format.
         /// </summary>
         /// <param name="json">The JSON string to load.</param>
         public void LoadJson(string json)
         {
             var jObject = SimpleJson.TextToDictionary (json);
+            LoadJsonObj(jObject);
+            if(onDidLoadState != null) onDidLoadState();
+        }
+
+        /// <summary>
+        /// Loads a previously saved state in CBOR format.
+        /// </summary>
+        /// <param name="cbor">The CBOR byte array to load.</param>
+        public void LoadCbor(byte[] cbor)
+        {
+            var jObject = SimpleCbor.BytesToDictionary(cbor);
             LoadJsonObj(jObject);
             if(onDidLoadState != null) onDidLoadState();
         }
@@ -651,7 +682,7 @@ namespace Ink.Runtime
             counts[container.path.ToString()] = newCount;
         }
 
-        void WriteJson(SimpleJson.Writer writer)
+        void WriteJson(IFormatWriter writer)
         {
             writer.WriteObjectStart();
 

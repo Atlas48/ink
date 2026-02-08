@@ -28,7 +28,7 @@ namespace Ink.Runtime
             LoadFlowChoiceThreads((Dictionary<string, object>)jChoiceThreadsObj, story);
         }
 
-        public void WriteJson(SimpleJson.Writer writer)
+        public void WriteJson(IFormatWriter writer)
         {
             writer.WriteObjectStart();
 
